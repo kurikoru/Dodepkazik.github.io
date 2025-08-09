@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Фейк Казик</title>
+    <style>
+        /* Красивая кнопка добавить друзей */
+        #add-friend-btn {
+            background: linear-gradient(90deg, #ff80ab 0%, #8fd3f4 100%);
+            color: #181818;
+            border: none;
+            padding: 10px 26px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            margin-left: 18px;
+            margin-right: 8px;
+            box-shadow: 0 2px 24px #ff80ab44, 0 0 0 #0ff0;
+            letter-spacing: 1.2px;
+            transition: box-shadow 0.25s, background 0.25s, color 0.25s, transform 0.2s;
+            position: relative;
+            z-index: 12;
+        }
+        #add-friend-btn:hover, #add-friend-btn:focus {
+            box-shadow: 0 0 32px 8px #ff80ab88, 0 2px 16px #8fd3f488;
+            background: linear-gradient(90deg, #8fd3f4 0%, #ff80ab 100%);
+            color: #fff;
+            transform: scale(1.06) rotate(-2deg);
+        }
+        /* Усиление красоты: фон с анимацией */
+        body::before {
+            content: '';
+            position: fixed;
+            left: 0; top: 0; width: 100vw; height: 100vh;
+            z-index: 0;
+            background: radial-gradient(circle at 70% 20%, #0ff3 0%, #23243a 60%, #181818 100%);
+            pointer-events: none;
+            animation: bgMove 12s linear infinite alternate;
+        }
+        @keyframes bgMove {
+            0% { background-position: 70% 20%; }
+            100% { background-position: 30% 80%; }
+        }
+        /* Анимация затемнения и плавного появления сайта при заходе */
+        #site-fade {
+            position: fixed;
+            left: 0; top: 0; width: 100vw; height: 100vh;
+            background: radial-gradient(ellipse at center, #0ff8 0%, #181818 100%);
+            z-index: 999999;
+            pointer-events: none;
+            opacity: 1;
+            animation: siteFadeOut 1.2s cubic-bezier(.5,1.5,.5,1) 0.1s forwards;
+        }
+        @keyframes siteFadeOut {
+            0% { opacity: 1; }
+            60% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+            background: linear-gradient(135deg, #181818 0%, #23243a 100%);
+            color: #fff;
+            min-height: 100vh;
+            transition: background 0.7s;
+        }
+        #snow-canvas { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; }
+        #top-bar {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(30,34,54,0.85);
+            padding: 16px 32px;
+            display: flex; align-items: center; z-index: 10;
+            box-shadow: 0 4px 32px #0004;
+            backdrop-filter: blur(12px);
+            border-bottom: 1.5px solid #2a2a3a;
+            transition: background 0.5s;
+        }
+        #doddep {
+            font-weight: bold;
+            font-size: 24px;
+            margin-right: 36px;
+            letter-spacing: 2px;
+            color: #0ff;
+            text-shadow: 0 2px 12px #0ff4;
+        }
+        #balance {
+            margin-right: 28px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #fff;
+            background: rgba(0,255,255,0.08);
+            border-radius: 8px;
+            padding: 6px 18px;
+            box-shadow: 0 2px 12px #0ff2;
+            transition: background 0.3s, color 0.3s;
+        }
+        #withdraw-btn {
+            background: linear-gradient(90deg, #0ff 0%, #28a745 100%);
+            color: #181818;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 24px;
+            font-weight: bold;
+            font-size: 17px;
+            box-shadow: 0 2px 16px #0ff4, 0 0 0 #0ff0;
+            transition: box-shadow 0.25s, background 0.25s, color 0.25s;
+        }
+        #save-btn {
+            background: linear-gradient(90deg, #0ff 0%, #00f2ff 100%);
+            color: #181818;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 14px;
+            margin-left: 0;
+            font-size: 17px;
+            box-shadow: 0 2px 16px #0ff4, 0 0 0 #0ff0;
+            transition: box-shadow 0.25s, background 0.25s, color 0.25s;
+            position: relative;
+            z-index: 11;
+        }
+        #save-btn:hover, #save-btn:focus {
+            box-shadow: 0 0 24px 8px #0ff8, 0 2px 8px #0ff4;
+            background: linear-gradient(90deg, #00f2ff 0%, #0ff 100%);
+            color: #fff;
+        }
+        #withdraw-btn:disabled { background: #555; cursor: not-allowed; }
+        #dollar-anim {
+            position: fixed; left: 20px; top: 50px; pointer-events: none; z-index: 100;
+        }
+        #games {
+            margin-top: 90px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 38px;
+        }
+        .game-card {
+            background: rgba(30,34,54,0.82);
+            border-radius: 22px;
+            padding: 32px 24px 28px 24px;
+            width: 340px;
+            min-height: 340px;
+            box-shadow: 0 8px 48px #0ff2, 0 2px 12px #0006;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1.5px solid #0ff2;
+            backdrop-filter: blur(10px);
+            transition: box-shadow 0.4s, transform 0.3s, border 0.3s;
+        }
+        .game-card:hover {
+            box-shadow: 0 12px 64px #0ff6, 0 2px 24px #00f2;
+            transform: translateY(-6px) scale(1.025);
+            border: 1.5px solid #fff4;
+        }
+        .game-title {
+            font-size: 24px;
+            margin-bottom: 18px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            color: #0ff;
+            text-shadow: 0 2px 12px #0ff4;
+        }
+        .game-area {
+            background: linear-gradient(135deg, #23243a 0%, #181818 100%);
+            border-radius: 14px;
+            width: 290px;
+            height: 210px;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 16px #0ff2;
+            border: 1.5px solid #0ff2;
+            transition: box-shadow 0.3s, border 0.3s;
+        }
+        .btn {
+            background: linear-gradient(90deg, #0ff 0%, #007bff 100%);
+            color: #181818;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 12px;
+            font-weight: bold;
+            font-size: 17px;
+            box-shadow: 0 2px 16px #0ff4, 0 0 0 #0ff0;
+            transition: box-shadow 0.25s, background 0.25s, color 0.25s;
+        }
+        .btn:disabled {
+            background: #555;
+            color: #bbb;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .btn, #withdraw-btn {
+            position: relative;
+            z-index: 10;
+        }
+        .btn:hover, .btn:focus, #withdraw-btn:hover, #withdraw-btn:focus {
+            box-shadow: 0 0 32px 8px #0ff8, 0 2px 16px #007bff44;
+            background: linear-gradient(90deg, #00f2ff 0%, #007bff 100%);
+            color: #fff;
+        }
+        /* Animations */
+        /* Плавные переходы для всего */
+        * {
+            transition: background 0.3s, color 0.3s, box-shadow 0.3s, border 0.3s, transform 0.3s;
+        }
+        .dollar { font-size: 32px; animation: flyDollar 1.2s cubic-bezier(.5,1.5,.5,1) forwards, dollarGlow 1.2s linear; position: absolute; filter: drop-shadow(0 0 8px #0f0) drop-shadow(0 0 16px #fff); }
+        @keyframes flyDollar {
+            0% { opacity: 0; top: 100px; left: 50vw; transform: scale(0.7) rotate(-20deg); }
+            40% { opacity: 1; transform: scale(1.2) rotate(10deg); }
+            80% { opacity: 1; }
+            100% { opacity: 0; top: 0; left: 20px; transform: scale(1) rotate(0deg); }
+        }
+        @keyframes dollarGlow {
+            0% { filter: drop-shadow(0 0 8px #0f0) drop-shadow(0 0 16px #fff); }
+            100% { filter: drop-shadow(0 0 0px #0f0) drop-shadow(0 0 0px #fff); }
+        }
+        /* Mines */
+        .mines-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 20px; }
+        .mine-cell { width: 50px; height: 50px; background: #333; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; transition: background 0.2s, box-shadow 0.2s; box-shadow: 0 0 0 #0ff0; }
+        .mine-cell.open { background: #444; cursor: default; animation: cellOpen 0.4s; box-shadow: 0 0 16px #0ff8; }
+        @keyframes cellOpen {
+            0% { transform: scale(0.7); box-shadow: 0 0 0 #0ff0; }
+            60% { transform: scale(1.2); box-shadow: 0 0 24px #0ff8; }
+            100% { transform: scale(1); box-shadow: 0 0 16px #0ff8; }
+        }
+        /* Wheel */
+        .wheel { width: 180px; height: 180px; border-radius: 50%; border: 8px solid #444; position: relative; margin: 0 auto; overflow: hidden; }
+        .wheel-pointer { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent; border-bottom: 24px solid #ff0; z-index: 2; }
+        .wheel-segment { position: absolute; width: 50%; height: 50%; left: 50%; top: 50%; transform-origin: 0% 100%; }
+        .wheel-label { position: absolute; left: 60%; top: 10%; font-size: 16px; color: #fff; }
+        .wheel { box-shadow: 0 0 32px #0ff8, 0 0 8px #fff4; animation: wheelPulse 2s infinite alternate; }
+        @keyframes wheelPulse {
+            0% { box-shadow: 0 0 32px #0ff8, 0 0 8px #fff4; }
+            100% { box-shadow: 0 0 64px #0ff, 0 0 24px #fff8; }
+        }
+        .wheel-pointer { animation: pointerWiggle 1.2s infinite alternate; }
+        @keyframes pointerWiggle {
+            0% { transform: translateX(-50%) rotate(-3deg); }
+            100% { transform: translateX(-50%) rotate(3deg); }
+        }
+        /* Plane bonus effect */
+        .plane-bonus { animation: planeBonus 1s linear; color: #0ff; font-size: 32px; position: absolute; left: 50%; top: 20%; transform: translate(-50%, -50%); pointer-events: none; }
+        @keyframes planeBonus {
+            0% { opacity: 0; transform: scale(0.7) translate(-50%, -50%); }
+            30% { opacity: 1; transform: scale(1.2) translate(-50%, -50%); }
+            100% { opacity: 0; transform: scale(1.1) translate(-50%, -80%); }
+        }
+    </style>
+</head>
+<body>
+    <!-- site-fade удалён, теперь используется анимация body -->
+    <canvas id="snow-canvas"></canvas>
+    <div id="top-bar">
+    <span id="doddep">ДОДЕП</span>
+    <span id="balance">$0</span>
+    <button id="withdraw-btn" disabled>Вывести</button>
+    <button id="save-btn">Сохранить</button>
+    <button id="card-withdraw-btn" style="margin-left:10px;background:linear-gradient(90deg,#ffc107 0%,#ff9800 100%);color:#222;padding:8px 18px;border-radius:6px;font-weight:bold;box-shadow:0 2px 8px #ff980044;border:none;cursor:pointer;transition:box-shadow 0.2s,background 0.2s;">Вывести на карту</button>
+    <button id="add-friend-btn" style="margin-left:18px;background:linear-gradient(90deg,#ff80ab 0%,#8fd3f4 100%);color:#181818;padding:10px 22px;border-radius:18px;font-weight:bold;font-size:17px;box-shadow:0 2px 16px #ff80ab44;border:none;cursor:pointer;letter-spacing:1.1px;transition:box-shadow 0.25s,background 0.25s,color 0.25s,transform 0.2s;z-index:13;">👥 Добавить друзей</button>
+    <div id="profile-container" style="margin-left:14px;display:flex;align-items:center;z-index:13;position:relative;">
+    <button id="profile-btn" style="background:linear-gradient(135deg,#0ff 0%,#8fd3f4 100%);border:none;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 16px #0ff4;cursor:pointer;transition:box-shadow 0.2s,background 0.2s;position:relative;"><img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="profile" style="width:32px;height:32px;border-radius:50%;"></button>
+    <div id="profile-menu" style="display:none;position:absolute;left:0;top:100%;background:rgba(30,34,54,0.97);border-radius:16px;box-shadow:0 8px 32px #0ff8;min-width:200px;padding:18px 0 10px 0;backdrop-filter:blur(8px);">
+            <div style="font-size:18px;font-weight:bold;color:#0ff;margin-bottom:10px;text-align:center;">Профиль</div>
+            <div id="profile-username" style="color:#fff;text-align:center;font-size:16px;margin-bottom:10px;">Гость</div>
+            <button id="profile-nick-btn" style="background:linear-gradient(90deg,#8fd3f4 0%,#0ff 100%);color:#181818;padding:8px 18px;border-radius:7px;font-size:15px;border:none;cursor:pointer;display:block;margin:0 auto 10px auto;font-weight:bold;">Изменить ник</button>
+        </div>
+    </div>
+    <!-- Модальное окно для вывода на карту -->
+    <div id="card-modal-bg" style="display:none;position:fixed;left:0;top:0;width:100vw;height:100vh;background:#000a;z-index:99999;align-items:center;justify-content:center;">
+        <div id="card-modal" style="background:#232323;padding:32px 28px 24px 28px;border-radius:18px;box-shadow:0 8px 48px #000a;min-width:320px;max-width:90vw;display:flex;flex-direction:column;align-items:center;">
+            <div style="font-size:22px;font-weight:bold;margin-bottom:18px;">Вывод на карту</div>
+            <input id="card-number" type="text" maxlength="19" placeholder="Номер карты" style="margin-bottom:10px;padding:10px 14px;border-radius:7px;border:none;width:100%;font-size:17px;" />
+            <input id="card-name" type="text" maxlength="32" placeholder="Имя владельца" style="margin-bottom:10px;padding:10px 14px;border-radius:7px;border:none;width:100%;font-size:17px;" />
+            <input id="card-expiry" type="text" maxlength="5" placeholder="MM/YY" style="margin-bottom:10px;padding:10px 14px;border-radius:7px;border:none;width:100%;font-size:17px;" />
+            <input id="card-cvc" type="text" maxlength="4" placeholder="CVC" style="margin-bottom:18px;padding:10px 14px;border-radius:7px;border:none;width:100%;font-size:17px;" />
+            <button id="card-send-btn" style="background:linear-gradient(90deg,#0ff 0%,#00f2ff 100%);color:#222;padding:10px 28px;border-radius:8px;font-weight:bold;font-size:17px;box-shadow:0 2px 8px #0ff4;border:none;cursor:pointer;margin-bottom:8px;">Вывести</button>
+            <button id="card-cancel-btn" style="background:#444;color:#fff;padding:8px 18px;border-radius:7px;font-size:15px;border:none;cursor:pointer;">Отмена</button>
+            <div id="card-modal-error" style="color:#ff4444;margin-top:10px;min-height:22px;font-size:15px;"></div>
+        </div>
+    </div>
+
+
+    <!-- Главная страница удалена -->
+    <!-- Стили для главной страницы удалены -->
+    </div>
+    <!-- ...existing code... -->
+    <div id="dollar-anim"></div>
+    <div id="games">
+    <!-- Список друзей -->
+    <div id="friends-list" style="position:fixed;right:24px;top:90px;z-index:20;min-width:220px;max-width:90vw;background:rgba(30,34,54,0.85);border-radius:18px;box-shadow:0 2px 24px #0ff4;padding:18px 18px 12px 18px;backdrop-filter:blur(6px);display:none;">
+        <div style="font-size:18px;font-weight:bold;color:#0ff;margin-bottom:10px;letter-spacing:1px;">Друзья</div>
+        <ul id="friends-ul" style="list-style:none;padding:0;margin:0 0 6px 0;"></ul>
+    </div>
+    <!-- Модальное окно для добавления друзей -->
+    <div id="friend-modal-bg" style="display:none;position:fixed;left:0;top:0;width:100vw;height:100vh;background:#000a;z-index:99999;align-items:center;justify-content:center;">
+        <div id="friend-modal" style="background:rgba(30,34,54,0.97);padding:32px 28px 24px 28px;border-radius:18px;box-shadow:0 8px 48px #0ff8;min-width:320px;max-width:90vw;display:flex;flex-direction:column;align-items:center;backdrop-filter:blur(8px);">
+            <div style="font-size:22px;font-weight:bold;margin-bottom:18px;color:#0ff;text-shadow:0 2px 12px #0ff4;">Добавить друга</div>
+            <input id="friend-name" type="text" maxlength="24" placeholder="Имя друга" style="margin-bottom:14px;padding:10px 14px;border-radius:7px;border:none;width:100%;font-size:17px;" />
+            <button id="friend-add-btn" style="background:linear-gradient(90deg,#ff80ab 0%,#8fd3f4 100%);color:#222;padding:10px 28px;border-radius:8px;font-weight:bold;font-size:17px;box-shadow:0 2px 8px #ff80ab44;border:none;cursor:pointer;margin-bottom:8px;">Добавить</button>
+            <button id="friend-cancel-btn" style="background:#444;color:#fff;padding:8px 18px;border-radius:7px;font-size:15px;border:none;cursor:pointer;">Отмена</button>
+            <div id="friend-modal-error" style="color:#ff4444;margin-top:10px;min-height:22px;font-size:15px;"></div>
+        </div>
+    </div>
+    <!-- Модальное окно смены ника -->
+    <div id="nick-modal-bg" style="display:none;position:fixed;left:0;top:0;width:100vw;height:100vh;background:#000a;z-index:99999;align-items:center;justify-content:center;">
+        <div id="nick-modal" style="background:rgba(30,34,54,0.97);padding:32px 28px 24px 28px;border-radius:18px;box-shadow:0 8px 48px #0ff8;min-width:320px;max-width:90vw;display:flex;flex-direction:column;align-items:center;backdrop-filter:blur(8px);">
+            <div style="font-size:22px;font-weight:bold;margin-bottom:18px;color:#0ff;text-shadow:0 2px 12px #0ff4;">Изменить ник</div>
+            <input id="nick-input" type="text" maxlength="24" placeholder="Ваш ник" style="margin-bottom:14px;padding:10px 14px;border-radius:7px;border:none;width:100%;font-size:17px;" />
+            <button id="nick-save-btn" style="background:linear-gradient(90deg,#0ff 0%,#8fd3f4 100%);color:#222;padding:10px 28px;border-radius:8px;font-weight:bold;font-size:17px;box-shadow:0 2px 8px #0ff4;border:none;cursor:pointer;margin-bottom:8px;">Сохранить</button>
+            <button id="nick-cancel-btn" style="background:#444;color:#fff;padding:8px 18px;border-radius:7px;font-size:15px;border:none;cursor:pointer;">Отмена</button>
+            <div id="nick-modal-error" style="color:#ff4444;margin-top:10px;min-height:22px;font-size:15px;"></div>
+        </div>
+    </div>
+    <!-- ...existing code... -->
+        <!-- Game 1: Самолёт -->
+        <div class="game-card">
+            <div class="game-title">Самолёт</div>
+
+            <div class="game-area" id="plane-area"></div>
+            <button class="btn" id="plane-start">Старт</button>
+        </div>
+        <!-- Game 2: Мины -->
+        <div class="game-card">
+            <div class="game-title">Мины</div>
+
+            <div class="game-area" id="mines-area"></div>
+            <button class="btn" id="mines-start">Старт</button>
+        </div>
+        <!-- Game 3: Колесо фортуны -->
+        <div class="game-card">
+            <div class="game-title">Колесо фортуны</div>
+
+            <div class="game-area" id="wheel-area"></div>
+            <button class="btn" id="wheel-spin">Крутить</button>
+        </div>
+        <!-- Game 4: Слоты с продуктами -->
+        <div class="game-card">
+            <div class="game-title">Слоты: Продукты</div>
+            <div class="game-area" id="slots-area" style="display:flex;flex-direction:column;align-items:center;justify-content:center;"></div>
+            <button class="btn" id="slots-spin">Крутить</button>
+        </div>
+        <!-- Game 5: Выживалка -->
+        <div class="game-card">
+            <div class="game-title">Выживалка</div>
+            <div class="game-area" id="survival-area" style="display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:visible;"></div>
+            <button class="btn" id="survival-restart">Заново</button>
+            <div id="survival-hud" style="margin-top:8px;font-size:15px;color:#fff;display:flex;gap:18px;"><span id="surv-health">❤️ 100</span><span id="surv-food">🍏 0</span><span id="surv-score">🏆 0</span></div>
+        </div>
+        /* Слоты */
+        .slots-row { display: flex; justify-content: center; align-items: center; margin: 24px 0 10px 0; }
+        .slot-cell {
+            width: 54px; height: 54px; margin: 0 8px;
+            background: #222; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-size: 36px; box-shadow: 0 2px 8px #0006; border: 2.5px solid #0ff6;
+            transition: border 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        .slot-cell.win { border: 2.5px solid gold; background: #333; box-shadow: 0 0 24px #ff0a; animation: slotWin 1s; }
+        @keyframes slotWin {
+            0% { transform: scale(1.2); box-shadow: 0 0 32px #ff0a; }
+            100% { transform: scale(1); box-shadow: 0 0 24px #ff0a; }
+        }
+        .slot-jackpot {
+            color: gold; font-size: 32px; font-weight: bold; text-shadow: 0 0 16px #ff0, 0 0 8px #fff;
+            margin-top: 8px;
+            animation: jackpotFlash 1.2s linear;
+        }
+        @keyframes jackpotFlash {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+    </div>
+    <script>
+    // --- Друзья ---
+    const addFriendBtn = document.getElementById('add-friend-btn');
+    const friendModalBg = document.getElementById('friend-modal-bg');
+    const friendModal = document.getElementById('friend-modal');
+    const friendNameInput = document.getElementById('friend-name');
+    const friendAddBtn = document.getElementById('friend-add-btn');
+    const friendCancelBtn = document.getElementById('friend-cancel-btn');
+    const friendError = document.getElementById('friend-modal-error');
+    const friendsList = document.getElementById('friends-list');
+    const friendsUl = document.getElementById('friends-ul');
+    let friends = [];
+    function loadFriends() {
+        try {
+            const saved = localStorage.getItem('kazik_friends');
+            if (saved) friends = JSON.parse(saved);
+        } catch(e) { friends = []; }
+        renderFriends();
+    }
+    function saveFriends() {
+        localStorage.setItem('kazik_friends', JSON.stringify(friends));
+    }
+    function renderFriends() {
+        friendsUl.innerHTML = '';
+        if (friends.length === 0) {
+            friendsUl.innerHTML = '<li style="color:#bbb;">Нет друзей</li>';
+        } else {
+            friends.forEach((name, idx) => {
+                const li = document.createElement('li');
+                li.textContent = name;
+                li.style.padding = '6px 0 6px 0';
+                li.style.fontSize = '16px';
+                li.style.color = '#fff';
+                li.style.display = 'flex';
+                li.style.alignItems = 'center';
+                // Кнопка удалить
+                const del = document.createElement('button');
+                del.textContent = '✖';
+                del.style.background = 'none';
+                del.style.border = 'none';
+                del.style.color = '#ff80ab';
+                del.style.fontSize = '16px';
+                del.style.marginLeft = '10px';
+                del.style.cursor = 'pointer';
+                del.onclick = () => { friends.splice(idx,1); saveFriends(); renderFriends(); };
+                li.appendChild(del);
+                // Анимация появления
+                li.style.opacity = 0;
+                li.style.transform = 'translateX(30px)';
+                setTimeout(()=>{
+                    li.style.transition = 'all 0.5s cubic-bezier(.5,1.5,.5,1)';
+                    li.style.opacity = 1;
+                    li.style.transform = 'translateX(0)';
+                }, 80*idx);
+                friendsUl.appendChild(li);
+            });
+        }
+    }
+    // Открыть модалку
+    addFriendBtn.onclick = function() {
+        friendModalBg.style.display = 'flex';
+        friendError.textContent = '';
+        friendNameInput.value = '';
+        friendNameInput.focus();
+    };
+    // Закрыть модалку
+    friendCancelBtn.onclick = function() {
+        friendModalBg.style.display = 'none';
+    };
+    // Добавить друга
+    friendAddBtn.onclick = function() {
+        const name = friendNameInput.value.trim();
+        if (!name) {
+            friendError.textContent = 'Введите имя друга!';
+            return;
+        }
+        if (friends.includes(name)) {
+            friendError.textContent = 'Такой друг уже есть!';
+            return;
+        }
+        friends.push(name);
+        saveFriends();
+        renderFriends();
+        friendModalBg.style.display = 'none';
+        showFriendsList();
+    };
+    // Показать/скрыть список друзей при наведении на кнопку
+    let friendsListTimeout;
+    function showFriendsList() {
+        friendsList.style.display = 'block';
+        clearTimeout(friendsListTimeout);
+        friendsListTimeout = setTimeout(()=>{
+            friendsList.style.display = 'none';
+        }, 4000);
+    }
+    addFriendBtn.onmouseenter = showFriendsList;
+    addFriendBtn.onmouseleave = () => {
+        friendsListTimeout = setTimeout(()=>{
+            friendsList.style.display = 'none';
+        }, 1200);
+    };
+    friendsList.onmouseenter = () => {
+        clearTimeout(friendsListTimeout);
+    };
+    friendsList.onmouseleave = () => {
+        friendsListTimeout = setTimeout(()=>{
+            friendsList.style.display = 'none';
+        }, 1200);
+    };
+    // Закрытие по Esc
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            friendModalBg.style.display = 'none';
+        }
+    });
+    // Инициализация
+    loadFriends();
+
+    // --- Профиль и ник ---
+    const profileBtn = document.getElementById('profile-btn');
+    const profileMenu = document.getElementById('profile-menu');
+    const profileUsername = document.getElementById('profile-username');
+    const profileNickBtn = document.getElementById('profile-nick-btn');
+    const nickModalBg = document.getElementById('nick-modal-bg');
+    const nickInput = document.getElementById('nick-input');
+    const nickSaveBtn = document.getElementById('nick-save-btn');
+    const nickCancelBtn = document.getElementById('nick-cancel-btn');
+    const nickError = document.getElementById('nick-modal-error');
+    let profileOpen = false;
+    let userNick = localStorage.getItem('kazik_nick') || 'Гость';
+    function updateProfileNick() {
+        profileUsername.textContent = userNick;
+    }
+    updateProfileNick();
+    profileBtn.onclick = function(e) {
+        profileOpen = !profileOpen;
+        profileMenu.style.display = profileOpen ? 'block' : 'none';
+    };
+    document.addEventListener('click', function(e) {
+        if (!profileBtn.contains(e.target) && !profileMenu.contains(e.target)) {
+            profileMenu.style.display = 'none';
+            profileOpen = false;
+        }
+    });
+    // Открыть модалку смены ника
+    profileNickBtn.onclick = function() {
+        nickModalBg.style.display = 'flex';
+        nickError.textContent = '';
+        nickInput.value = userNick;
+        nickInput.focus();
+    };
+    // Закрыть модалку
+    nickCancelBtn.onclick = function() {
+        nickModalBg.style.display = 'none';
+    };
+    // Сохранить ник
+    nickSaveBtn.onclick = function() {
+        const val = nickInput.value.trim();
+        if (!val) {
+            nickError.textContent = 'Введите ник!';
+            return;
+        }
+        userNick = val;
+        localStorage.setItem('kazik_nick', userNick);
+        updateProfileNick();
+        nickModalBg.style.display = 'none';
+    };
+    // Закрытие по Esc
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            nickModalBg.style.display = 'none';
+        }
+    });
+
+    // Кнопка "Вывести на карту" — открывает модальное окно
+    document.getElementById('card-withdraw-btn').onclick = function() {
+        document.getElementById('card-modal-bg').style.display = 'flex';
+        document.getElementById('card-modal-error').textContent = '';
+        document.getElementById('card-number').value = '';
+        document.getElementById('card-name').value = '';
+        document.getElementById('card-expiry').value = '';
+        document.getElementById('card-cvc').value = '';
+    };
+
+    // Закрыть модалку
+    document.getElementById('card-cancel-btn').onclick = function() {
+        document.getElementById('card-modal-bg').style.display = 'none';
+    };
+
+    // Вывод на карту — обработка
+    document.getElementById('card-send-btn').onclick = function() {
+        const number = document.getElementById('card-number').value.trim();
+        const name = document.getElementById('card-name').value.trim();
+        const expiry = document.getElementById('card-expiry').value.trim();
+        const cvc = document.getElementById('card-cvc').value.trim();
+        const errorEl = document.getElementById('card-modal-error');
+        if (!number || !name || !expiry || !cvc) {
+            errorEl.textContent = 'Пожалуйста, заполните все поля.';
+            return;
+        }
+        if (balance < 500) {
+            errorEl.textContent = 'Минимальная сумма для вывода: $500';
+            return;
+        }
+        // Имитация успешного вывода
+        document.getElementById('card-modal-bg').style.display = 'none';
+        showConfetti();
+        setTimeout(() => {
+            alert(`$${balance} успешно выведено на карту! Баланс обнулён.`);
+            balance = 0;
+            updateBalance(0);
+            // Сохраняем обнулённый баланс сразу после вывода
+            const bets = {
+                plane: document.getElementById('plane-bet')?.value || 10,
+                mines: document.getElementById('mines-bet')?.value || 10,
+                wheel: document.getElementById('wheel-bet')?.value || 10,
+                slots: document.getElementById('slots-bet')?.value || 10
+            };
+            localStorage.setItem('kazik_data', JSON.stringify({ balance, bets }));
+        }, 800);
+    };
+    // Восстановление сохранённых данных
+    window.addEventListener('DOMContentLoaded', () => {
+        const saved = localStorage.getItem('kazik_data');
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                if (typeof data.balance === 'number') {
+                    balance = data.balance;
+                    balanceEl.textContent = `$${balance}`;
+                    withdrawBtn.disabled = balance < 500;
+                }
+                if (data.bets) {
+                    if (document.getElementById('plane-bet')) document.getElementById('plane-bet').value = data.bets.plane || 10;
+                    if (document.getElementById('mines-bet')) document.getElementById('mines-bet').value = data.bets.mines || 10;
+                    if (document.getElementById('wheel-bet')) document.getElementById('wheel-bet').value = data.bets.wheel || 10;
+                    if (document.getElementById('slots-bet')) document.getElementById('slots-bet').value = data.bets.slots || 10;
+                }
+            } catch(e) {}
+        }
+    });
+
+    // Сохранение данных
+    document.getElementById('save-btn').onclick = function() {
+        const bets = {
+            plane: document.getElementById('plane-bet')?.value || 10,
+            mines: document.getElementById('mines-bet')?.value || 10,
+            wheel: document.getElementById('wheel-bet')?.value || 10,
+            slots: document.getElementById('slots-bet')?.value || 10
+        };
+        localStorage.setItem('kazik_data', JSON.stringify({ balance, bets }));
+        alert('Данные сохранены!');
+    };
+    // Снег
+    // --- Современные слоты ---
+    const slotsArea = document.getElementById('slots-area');
+    const slotsBtn = document.getElementById('slots-spin');
+    const slotEmojis = ['🍏','🍌','🍒','🍉','🍇','🍋','🥕','🍔','🍟','🍕','🍫','🍪','🍦','🍭','🍉','🍎','🍊','🍓','🍑','🍍','7️⃣'];
+    const slotRows = 3, slotCols = 3;
+    slotsBtn.onclick = function() {
+        slotsBtn.disabled = true;
+        slotsArea.innerHTML = '';
+        let grid = [];
+        for (let r = 0; r < slotRows; r++) {
+            let row = document.createElement('div');
+            row.className = 'slots-row';
+            let cells = [];
+            for (let c = 0; c < slotCols; c++) {
+                let cell = document.createElement('div');
+                cell.className = 'slot-cell';
+                cell.textContent = '❔';
+                row.appendChild(cell);
+                cells.push(cell);
+            }
+            slotsArea.appendChild(row);
+            grid.push(cells);
+        }
+        // Анимация вращения
+        let spins = Array(slotCols).fill(18).map(s => s + Math.floor(Math.random()*6));
+        let results = Array(slotRows).fill(0).map(()=>Array(slotCols).fill(''));
+        let interval = setInterval(()=>{
+            for (let c = 0; c < slotCols; c++) {
+                if (spins[c] > 0) {
+                    for (let r = 0; r < slotRows; r++) {
+                        let idx = Math.floor(Math.random()*slotEmojis.length);
+                        grid[r][c].textContent = slotEmojis[idx];
+                        results[r][c] = slotEmojis[idx];
+                    }
+                    spins[c]--;
+                }
+            }
+            if (spins.every(s=>s<=0)) {
+                clearInterval(interval);
+                // Проверка выигрышных линий
+                let winLines = [];
+                // Горизонтали
+                for (let r = 0; r < slotRows; r++) {
+                    if (results[r][0] === results[r][1] && results[r][1] === results[r][2]) winLines.push([[r,0],[r,1],[r,2]]);
+                }
+                // Вертикали
+                for (let c = 0; c < slotCols; c++) {
+                    if (results[0][c] === results[1][c] && results[1][c] === results[2][c]) winLines.push([[0,c],[1,c],[2,c]]);
+                }
+                // Диагонали
+                if (results[0][0] === results[1][1] && results[1][1] === results[2][2]) winLines.push([[0,0],[1,1],[2,2]]);
+                if (results[0][2] === results[1][1] && results[1][1] === results[2][0]) winLines.push([[0,2],[1,1],[2,0]]);
+                let jackpot = false;
+                winLines.forEach(line => {
+                    let emoji = results[line[0][0]][line[0][1]];
+                    line.forEach(([r,c]) => grid[r][c].classList.add('win'));
+                    if (emoji === '7️⃣') jackpot = true;
+                });
+                if (winLines.length > 0) {
+                    let winMsg = document.createElement('div');
+                    winMsg.className = 'slot-jackpot';
+                    if (jackpot) {
+                        winMsg.textContent = 'JACKPOT! +1M$';
+                        updateBalance(1000000, slotsArea.getBoundingClientRect().left+100, slotsArea.getBoundingClientRect().top+40);
+                    } else {
+                        winMsg.textContent = `Выигрыш! +${winLines.length*100}$`;
+                        updateBalance(winLines.length*100, slotsArea.getBoundingClientRect().left+100, slotsArea.getBoundingClientRect().top+40);
+                    }
+                    slotsArea.appendChild(winMsg);
+                }
+                setTimeout(()=>{ slotsBtn.disabled = false; }, 800);
+            }
+        }, 80);
+    };
+        // --- Survival Game ---
+        (function(){
+            const W = 18, H = 12, CELL = 18;
+            let canvas = document.createElement('canvas');
+            canvas.width = W * CELL;
+            canvas.height = H * CELL;
+            canvas.style.background = '#f8f9fa';
+            canvas.style.borderRadius = '10px';
+            canvas.style.marginTop = '8px';
+            let area = document.getElementById('survival-area');
+            if (area) area.appendChild(canvas);
+            let ctx = canvas.getContext('2d');
+            let player, foods, enemies, walls, health, food, score, gameOver, tick;
+            function restartSurvival() {
+                player = { x: Math.floor(W/2), y: Math.floor(H/2), dir: 'up' };
+                foods = [];
+                enemies = [];
+                walls = [];
+                health = 100;
+                food = 0;
+                score = 0;
+                gameOver = false;
+                tick = 0;
+                for (let i=0; i<12; i++) spawnFood();
+                for (let i=0; i<3; i++) spawnEnemy();
+                for (let i=0; i<20; i++) walls.push({x:rand(W),y:rand(H)});
+                updateSurvHUD();
+                drawSurvival();
+            }
+            function rand(n) { return Math.floor(Math.random()*n); }
+            function spawnFood() {
+                let pos; do { pos = {x:rand(W),y:rand(H)}; } while (collides(pos)); foods.push(pos);
+            }
+            function spawnEnemy() {
+                let pos; do { pos = {x:rand(W),y:rand(H)}; } while (collides(pos)); enemies.push(pos);
+            }
+            function collides(pos) {
+                if (player && pos.x === player.x && pos.y === player.y) return true;
+                for (let f of foods) if (f.x === pos.x && f.y === pos.y) return true;
+                for (let e of enemies) if (e.x === pos.x && e.y === pos.y) return true;
+                for (let w of walls) if (w.x === pos.x && w.y === pos.y) return true;
+                return false;
+            }
+            function updateSurvHUD() {
+                document.getElementById('surv-health').textContent = `❤️ ${health}`;
+                document.getElementById('surv-food').textContent = `🍏 ${food}`;
+                document.getElementById('surv-score').textContent = `🏆 ${score}`;
+            }
+            function drawSurvival() {
+                ctx.fillStyle = '#f8f9fa';
+                ctx.fillRect(0,0,canvas.width,canvas.height);
+                for (let w of walls) { ctx.fillStyle = '#b0b0b0'; ctx.fillRect(w.x*CELL, w.y*CELL, CELL, CELL); }
+                for (let f of foods) { ctx.fillStyle = '#34a853'; ctx.beginPath(); ctx.arc(f.x*CELL+CELL/2, f.y*CELL+CELL/2, CELL/3, 0, 2*Math.PI); ctx.fill(); }
+                for (let e of enemies) { ctx.fillStyle = '#ea4335'; ctx.fillRect(e.x*CELL+3, e.y*CELL+3, CELL-6, CELL-6); }
+                ctx.fillStyle = '#4285f4'; ctx.beginPath(); ctx.arc(player.x*CELL+CELL/2, player.y*CELL+CELL/2, CELL/2.1, 0, 2*Math.PI); ctx.fill();
+                ctx.fillStyle = '#fff'; let ex = player.x*CELL+CELL/2, ey = player.y*CELL+CELL/2;
+                if (player.dir==='up') ctx.fillRect(ex-3,ey-6,2,2),ctx.fillRect(ex+1,ey-6,2,2);
+                if (player.dir==='down') ctx.fillRect(ex-3,ey+3,2,2),ctx.fillRect(ex+1,ey+3,2,2);
+                if (player.dir==='left') ctx.fillRect(ex-6,ey-3,2,2),ctx.fillRect(ex-6,ey+1,2,2);
+                if (player.dir==='right') ctx.fillRect(ex+3,ey-3,2,2),ctx.fillRect(ex+3,ey+1,2,2);
+                if (gameOver) {
+                    ctx.fillStyle = '#ea4335'; ctx.font = 'bold 22px Arial'; ctx.textAlign = 'center';
+                    ctx.fillText('GAME OVER', canvas.width/2, canvas.height/2);
+                }
+            }
+            function stepSurvival() {
+                if (gameOver) return;
+                tick++;
+                if (tick%6===0) {
+                    for (let e of enemies) {
+                        let dx = player.x - e.x, dy = player.y - e.y;
+                        if (Math.abs(dx)+Math.abs(dy) < 8) {
+                            if (Math.abs(dx) > Math.abs(dy)) e.x += Math.sign(dx);
+                            else e.y += Math.sign(dy);
+                        } else {
+                            if (Math.random()<0.5) e.x += rand(3)-1; else e.y += rand(3)-1;
+                        }
+                        e.x = Math.max(0,Math.min(W-1,e.x));
+                        e.y = Math.max(0,Math.min(H-1,e.y));
+                    }
+                }
+                for (let e of enemies) {
+                    if (e.x===player.x && e.y===player.y) {
+                        health -= 20;
+                        if (health<=0) { health=0; gameOver=true; }
+                        updateSurvHUD();
+                    }
+                }
+                for (let i=foods.length-1; i>=0; i--) {
+                    if (foods[i].x===player.x && foods[i].y===player.y) {
+                        food++;
+                        score+=10;
+                        health = Math.min(100, health+10);
+                        foods.splice(i,1);
+                        spawnFood();
+                        updateSurvHUD();
+                    }
+                }
+                drawSurvival();
+                requestAnimationFrame(stepSurvival);
+            }
+            document.getElementById('survival-restart').onclick = restartSurvival;
+            document.addEventListener('keydown', e => {
+                if (!area || !area.offsetParent) return;
+                if (gameOver) return;
+                let dx=0,dy=0;
+                if (e.key==='ArrowUp') dy=-1,player.dir='up';
+                if (e.key==='ArrowDown') dy=1,player.dir='down';
+                if (e.key==='ArrowLeft') dx=-1,player.dir='left';
+                if (e.key==='ArrowRight') dx=1,player.dir='right';
+                let nx=player.x+dx, ny=player.y+dy;
+                if (nx>=0&&nx<W&&ny>=0&&ny<H && !walls.some(w=>w.x===nx&&w.y===ny)) {
+                    player.x=nx; player.y=ny;
+                }
+                drawSurvival();
+            });
+            restartSurvival();
+            drawSurvival();
+            stepSurvival();
+        })();
+
+        function startSnow() {
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        let w = window.innerWidth, h = window.innerHeight;
+        canvas.width = w; canvas.height = h;
+        let snowflakes = [];
+        for (let i = 0; i < 80; i++) {
+            snowflakes.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: Math.random() * 2 + 1.5,
+                d: Math.random() * 1 + 0.5,
+                o: Math.random() * 0.5 + 0.5
+            });
+        }
+        function draw() {
+            ctx.clearRect(0, 0, w, h);
+            ctx.save();
+            ctx.globalAlpha = 0.8;
+            ctx.fillStyle = '#fff';
+            snowflakes.forEach(f => {
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, 2 * Math.PI);
+                ctx.fill();
+            });
+            ctx.restore();
+        }
+        function update() {
+            snowflakes.forEach(f => {
+                f.y += f.d;
+                f.x += Math.sin(f.y / 30) * 0.7;
+                if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+            });
+        }
+        function loop() { update(); draw(); requestAnimationFrame(loop); }
+        window.addEventListener('resize', () => {
+            w = window.innerWidth; h = window.innerHeight;
+            canvas.width = w; canvas.height = h;
+        });
+        loop();
+    }
+    startSnow();
+
+    // Баланс и вывод
+    let balance = 0;
+    const balanceEl = document.getElementById('balance');
+    const withdrawBtn = document.getElementById('withdraw-btn');
+    function updateBalance(amount, animX, animY) {
+        balance += amount;
+        balanceEl.textContent = `$${balance}`;
+        withdrawBtn.disabled = balance < 500;
+        if (amount > 0 && animX !== undefined && animY !== undefined) animateDollar(animX, animY);
+    }
+    withdrawBtn.onclick = function() {
+        if (balance >= 500) {
+            showConfetti();
+            setTimeout(() => {
+                alert(`Вы вывели $${balance}! Баланс обнулён.`);
+                balance = 0;
+                updateBalance(0);
+                // Сохраняем обнулённый баланс сразу после вывода
+                const bets = {
+                    plane: document.getElementById('plane-bet')?.value || 10,
+                    mines: document.getElementById('mines-bet')?.value || 10,
+                    wheel: document.getElementById('wheel-bet')?.value || 10,
+                    slots: document.getElementById('slots-bet')?.value || 10
+                };
+                localStorage.setItem('kazik_data', JSON.stringify({ balance, bets }));
+            }, 800);
+        }
+    };
+    // Анимация доллара
+    function animateDollar(x, y) {
+        const anim = document.createElement('div');
+        anim.className = 'dollar';
+        anim.style.left = x + 'px';
+        anim.style.top = y + 'px';
+        anim.textContent = '💵';
+        document.getElementById('dollar-anim').appendChild(anim);
+        setTimeout(() => anim.remove(), 1200);
+    }
+    // Конфетти при выводе
+    function showConfetti() {
+        for (let i = 0; i < 30; i++) {
+            let conf = document.createElement('div');
+            conf.style.position = 'fixed';
+            conf.style.left = (window.innerWidth/2 + Math.random()*120-60) + 'px';
+            conf.style.top = '60px';
+            conf.style.width = '8px';
+            conf.style.height = '18px';
+            conf.style.background = `hsl(${Math.random()*360},90%,60%)`;
+            conf.style.transform = `rotate(${Math.random()*360}deg)`;
+            conf.style.borderRadius = '3px';
+            conf.style.zIndex = 9999;
+            conf.style.opacity = 0.8;
+            document.body.appendChild(conf);
+            let fall = 60 + Math.random()*60;
+            conf.animate([
+                { transform: conf.style.transform, top: '60px', opacity: 0.8 },
+                { transform: `rotate(${Math.random()*360}deg)`, top: (60+fall)+'px', opacity: 1 },
+                { transform: `rotate(${Math.random()*360}deg)`, top: (60+fall+80)+'px', opacity: 0 }
+            ], { duration: 900+Math.random()*400 });
+            setTimeout(()=>conf.remove(), 1400);
+        }
+    }
+    // Самолёт
+    const planeArea = document.getElementById('plane-area');
+    let planeInterval, planeActive = false;
+    document.getElementById('plane-start').onclick = function() {
+        if (planeActive) return;
+        planeActive = true;
+        planeArea.innerHTML = '';
+        let plane = document.createElement('div');
+        plane.style.position = 'absolute';
+        plane.style.left = '10px';
+        plane.style.top = '80px';
+        plane.style.width = '40px';
+        plane.style.height = '30px';
+        plane.style.background = 'url(https://cdn-icons-png.flaticon.com/512/69/69524.png) no-repeat center/contain';
+        plane.style.transition = 'box-shadow 0.2s';
+        planeArea.appendChild(plane);
+        let x = 10, y = 80, speed = 2;
+        let coins = [];
+        function spawnCoin() {
+            let value = Math.random() < 0.1 ? 1000 : (Math.random() < 0.5 ? 1 : 2);
+            let coin = document.createElement('div');
+            coin.textContent = value === 1000 ? '💎' : '💲';
+            coin.style.position = 'absolute';
+            coin.style.left = (Math.random() * 220 + 40) + 'px';
+            coin.style.top = (Math.random() * 160) + 'px';
+            coin.dataset.value = value;
+            coin.style.fontSize = value === 1000 ? '32px' : '24px';
+            coin.style.transition = 'transform 0.2s';
+            planeArea.appendChild(coin);
+            coins.push(coin);
+        }
+        for (let i = 0; i < 4; i++) spawnCoin();
+        planeInterval = setInterval(() => {
+            x += speed;
+            if (x > 240) { clearInterval(planeInterval); planeActive = false; return; }
+            plane.style.left = x + 'px';
+            // Collision
+            coins.forEach((coin, i) => {
+                if (!coin) return;
+                let cx = parseInt(coin.style.left), cy = parseInt(coin.style.top);
+                if (Math.abs(x - cx) < 30 && Math.abs(y - cy) < 30) {
+                    if (Number(coin.dataset.value) === 1000) {
+                        let bonus = document.createElement('div');
+                        bonus.className = 'plane-bonus';
+                        bonus.textContent = '+1000$!';
+                        planeArea.appendChild(bonus);
+                        setTimeout(()=>bonus.remove(), 1000);
+                        plane.style.boxShadow = '0 0 24px #0ff8';
+                        setTimeout(()=>plane.style.boxShadow = '', 400);
+                    } else {
+                        coin.style.transform = 'scale(1.5)';
+                        setTimeout(()=>coin.style.transform = '', 200);
+                    }
+                    updateBalance(Number(coin.dataset.value), cx + 20, cy + 70 + planeArea.getBoundingClientRect().top - window.scrollY);
+                    coin.remove(); coins[i] = null;
+                }
+            });
+        }, 30);
+        planeArea.onclick = function(e) {
+            if (!planeActive) return;
+            let rect = planeArea.getBoundingClientRect();
+            let clickY = e.clientY - rect.top;
+            y = Math.max(0, Math.min(170, clickY - 15));
+            plane.style.top = y + 'px';
+            plane.style.boxShadow = '0 0 16px #fff8';
+            setTimeout(()=>plane.style.boxShadow = '', 200);
+        };
+    };
+    // Мины
+    const minesArea = document.getElementById('mines-area');
+        document.getElementById('mines-start').onclick = function() {
+            minesArea.innerHTML = '';
+            let grid = document.createElement('div');
+            grid.className = 'mines-grid';
+            let cells = [];
+            let diamondIdx = Math.floor(Math.random() * 8);
+            let mines = [];
+            let attempts = 0;
+            let found = false;
+            while (mines.length < 2) {
+                let idx = Math.floor(Math.random() * 8);
+                if (idx !== diamondIdx && !mines.includes(idx)) mines.push(idx);
+            }
+            // Счетчик попыток
+            let counter = document.createElement('div');
+            counter.style.textAlign = 'center';
+            counter.style.marginBottom = '10px';
+            counter.style.fontWeight = 'bold';
+            counter.style.color = '#0ff';
+            counter.style.fontSize = '18px';
+            counter.textContent = 'Попытки: 0';
+            minesArea.appendChild(counter);
+            function animateFlash(cell, color) {
+                cell.style.boxShadow = `0 0 32px 12px ${color}`;
+                cell.style.background = color;
+                setTimeout(()=>{
+                    cell.style.boxShadow = '';
+                    cell.style.background = '';
+                }, 400);
+            }
+            function shakeCell(cell) {
+                cell.animate([
+                    { transform: 'translateX(0)' },
+                    { transform: 'translateX(-8px)' },
+                    { transform: 'translateX(8px)' },
+                    { transform: 'translateX(-6px)' },
+                    { transform: 'translateX(6px)' },
+                    { transform: 'translateX(0)' }
+                ], { duration: 400 });
+            }
+            for (let i = 0; i < 8; i++) {
+                let cell = document.createElement('div');
+                cell.className = 'mine-cell';
+                cell.textContent = '?';
+                cell.style.transition = 'background 0.3s, box-shadow 0.3s, transform 0.3s';
+                cell.onclick = function() {
+                    if (cell.classList.contains('open') || found) return;
+                    cell.classList.add('open');
+                    attempts++;
+                    counter.textContent = 'Попытки: ' + attempts;
+                    if (i === diamondIdx) {
+                        cell.textContent = '💎';
+                        animateFlash(cell, '#0ff');
+                        found = true;
+                        // Вспышка на всех ячейках
+                        cells.forEach((c, idx) => {
+                            if (idx !== i) setTimeout(()=>animateFlash(c, '#222'), 80*idx);
+                        });
+                        // Взрыв конфетти
+                        showConfetti();
+                        updateBalance(1000, cell.offsetLeft + minesArea.getBoundingClientRect().left, cell.offsetTop + minesArea.getBoundingClientRect().top);
+                        // Показать сообщение о победе
+                        let winMsg = document.createElement('div');
+                        winMsg.textContent = `Вы нашли алмаз за ${attempts} попыток!`;
+                        winMsg.style.color = '#0ff';
+                        winMsg.style.fontWeight = 'bold';
+                        winMsg.style.fontSize = '20px';
+                        winMsg.style.marginTop = '12px';
+                        winMsg.style.textAlign = 'center';
+                        minesArea.appendChild(winMsg);
+                    } else if (mines.includes(i)) {
+                        cell.textContent = '💣';
+                        animateFlash(cell, '#f44');
+                        shakeCell(cell);
+                        updateBalance(-1);
+                    } else {
+                        cell.textContent = '$';
+                        animateFlash(cell, '#0f8');
+                        updateBalance(2, cell.offsetLeft + minesArea.getBoundingClientRect().left, cell.offsetTop + minesArea.getBoundingClientRect().top);
+                    }
+                };
+                grid.appendChild(cell);
+                cells.push(cell);
+            }
+            minesArea.appendChild(grid);
+        };
+    // Колесо фортуны
+    const wheelArea = document.getElementById('wheel-area');
+    const wheelPrizes = [2, 5, 200, 100, 10000];
+    const wheelColors = ['#f00', '#0f0', '#00f', '#ff0', '#0ff'];
+    let spinning = false;
+    document.getElementById('wheel-spin').onclick = function() {
+        if (spinning) return;
+        spinning = true;
+        wheelArea.innerHTML = '';
+        let wheel = document.createElement('div');
+        wheel.className = 'wheel';
+        let pointer = document.createElement('div');
+        pointer.className = 'wheel-pointer';
+        wheel.appendChild(pointer);
+        for (let i = 0; i < 5; i++) {
+            let seg = document.createElement('div');
+            seg.className = 'wheel-segment';
+            seg.style.transform = `rotate(${i * 72}deg)`;
+            seg.style.background = wheelColors[i];
+            seg.style.clipPath = 'polygon(0% 0%, 100% 0%, 50% 100%)';
+            let label = document.createElement('div');
+            label.className = 'wheel-label';
+            label.textContent = `$${wheelPrizes[i]}`;
+            seg.appendChild(label);
+            wheel.appendChild(seg);
+        }
+        wheelArea.appendChild(wheel);
+        let angle = 0;
+        let targetIdx = Math.floor(Math.random() * 5);
+        let targetAngle = 360 * 3 + (360 - targetIdx * 72 - 36); // 3 оборота + на сектор
+        let spin = setInterval(() => {
+            angle += 20;
+            wheel.style.transform = `rotate(${angle}deg)`;
+            if (angle >= targetAngle) {
+                clearInterval(spin);
+                spinning = false;
+                updateBalance(wheelPrizes[targetIdx], wheelArea.getBoundingClientRect().left + 90, wheelArea.getBoundingClientRect().top + 30);
+            }
+        }, 20);
+    };
+    </script>
+</body>
+</html>
